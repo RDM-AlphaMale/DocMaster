@@ -1,0 +1,6 @@
+{
+  "appId": "com.ronndu.docmaster",
+  "appName": "DocMaster",
+  "webDir": "dist",
+  "server": { "androidScheme": "https" }
+}

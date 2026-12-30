@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>DocMaster</title>
+</head>
+<body>
+<div id="app">
+  <header id="hdr">
+    <img class="logo logoimg" alt="">
+    <div class="brand"><b>DocMaster</b><span id="fname">All-in-One Document Reader</span></div>
+    <div class="sp"></div>
+    <button class="icon" id="theme" aria-label="Cambiar tema">☾</button>
+  </header>
+
+  <main id="views">
+    <section class="view on" id="v-home">
+      <div class="hero">
+        <img class="logoimg hero-logo" alt="DocMaster">
+        <h1>Abre un documento</h1>
+        <p>Word, Excel, PowerPoint, PDF o TXT. Se abre en tu teléfono, sin enviar nada a internet.</p>
+        <label class="btn primary big" for="file">Elegir archivo</label>
+        <input id="file" type="file" hidden>
+      </div>
+      <div id="recent-wrap" hidden>
+        <div class="sec"><h2>Recientes</h2><button class="link" id="seeall">Ver todo</button></div>
+        <div class="list" id="recent"></div>
+      </div>
+    </section>
+
+    <section class="view" id="v-doc">
+      <div id="load" hidden><div class="spin"></div><span id="loadtxt">Abriendo…</span></div>
+      <div id="out"></div>
+    </section>
+
+    <section class="view" id="v-hist">
+      <div class="sec"><h2>Historial</h2><button class="link" id="clearh">Borrar todo</button></div>
+      <input id="hq" class="field" type="search" placeholder="Buscar por nombre…" autocomplete="off">
+      <div class="list" id="hlist"></div>
+    </section>
+
+    <section class="view" id="v-about">
+      <div class="about">
+        <img class="logoimg about-logo" alt="DocMaster">
+        <h1>DocMaster</h1>
+        <p class="tag">All-in-One Document Reader</p>
+        <div class="rows">
+          <div class="row"><span>Aplicación</span><b>DocMaster</b></div>
+          <div class="row"><span>Versión</span><b id="ab-ver"></b></div>
+          <div class="row"><span>Compilación</span><b id="ab-build"></b></div>
+          <div class="row"><span>Desarrollador y propietario</span><b>RonnDu Corp</b></div>
+          <div class="row"><span>Formatos</span><b>Word, Excel, PowerPoint, PDF y TXT</b></div>
+        </div>
+        <p class="note">© 2026 RonnDu Corp. Todos los derechos reservados. Tus archivos se procesan en el dispositivo y no se envían a internet.</p>
+      </div>
+    </section>
+  </main>
+
+  <!-- Barras de lectura (flotan sobre el documento y se ocultan al leer) -->
+  <div id="dtop" class="ov">
+    <button class="icon" id="close" aria-label="Cerrar documento">←</button>
+    <button class="icon" id="tbtn" aria-label="Índice"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+    <div class="dtitle" id="dtitle"></div>
+    <button class="pillbtn" id="rbtn" hidden>Lectura</button>
+    <button class="icon" id="sbtn" aria-label="Buscar en el documento"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.2-4.2"/></svg></button>
+    <button class="icon" id="abtn" aria-label="Ajustes de lectura">Aa</button>
+  </div>
+  <div id="sbar" class="ov" hidden>
+    <input id="sq" type="search" placeholder="Buscar palabra…" autocomplete="off" enterkeyhint="search">
+    <span class="count" id="scount"></span>
+    <button class="icon" id="sprev" aria-label="Anterior">↑</button>
+    <button class="icon" id="snext" aria-label="Siguiente">↓</button>
+    <button class="icon" id="sclose" aria-label="Cerrar búsqueda">✕</button>
+  </div>
+  <div id="dbot" class="ov">
+    <button class="icon" id="pprev" aria-label="Página anterior">‹</button>
+    <div class="scrub">
+      <button class="plabel" id="plabel">Página 1 de 1</button>
+      <input type="range" id="prange" min="1" max="1" value="1" aria-label="Ir a la página">
+    </div>
+    <button class="icon" id="pnext" aria-label="Página siguiente">›</button>
+  </div>
+  <button id="pill" hidden>1 / 1</button>
+
+  <div id="toc" hidden>
+    <div class="scrim" id="tscrim"></div>
+    <aside class="drawer">
+      <div class="dh"><b>Índice</b><button class="icon" id="tclose" aria-label="Cerrar índice">✕</button></div>
+      <div class="seg" id="ttabs"><button id="t-idx" class="on">Contenido</button><button id="t-pg">Páginas</button></div>
+      <div class="dbody" id="tbody"></div>
+    </aside>
+  </div>
+
+  <div id="sheet" hidden>
+    <div class="scrim" id="scrim"></div>
+    <div class="panel">
+      <div class="grab"></div>
+      <h3>Ajustes de lectura</h3>
+      <div class="row2"><span>Tamaño del texto</span>
+        <div class="stepper"><button class="icon" id="fsm" aria-label="Reducir">A−</button><b id="fsval">100%</b><button class="icon" id="fsp" aria-label="Aumentar">A+</button></div></div>
+      <div class="row2" id="r-mode"><span>Vista del PDF</span>
+        <div class="seg"><button id="m-orig">Original</button><button id="m-read">Lectura</button></div></div>
+      <div class="row2" id="r-fit"><span>Ancho de página</span><button id="fitw">Ajustar al ancho</button></div>
+      <div class="row2"><span>Tema</span>
+        <div class="seg"><button data-th="auto">Auto</button><button data-th="light">Claro</button><button data-th="dark">Oscuro</button></div></div>
+      <div class="row2"><span>Pasar página deslizando</span><button id="swsw" class="switch" role="switch" aria-checked="true"></button></div>
+      <div class="row2"><span>Pasar página tocando los bordes</span><button id="tapsw" class="switch" role="switch" aria-checked="true"></button></div>
+    </div>
+  </div>
+
+  <nav>
+    <button id="n-read" class="on"><span>▤</span>Lector</button>
+    <button id="n-hist"><span>◷</span>Historial</button>
+    <button id="n-about"><span>ⓘ</span>Acerca de</button>
+  </nav>
+  <div id="toast"></div>
+</div>
+<script type="module" src="/src/main.js"></script>
+</body>
+</html>
