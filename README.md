@@ -37,6 +37,16 @@ En Actions, el artefacto debe llamarse **DocMaster-APK** y el log debe incluir l
 antiguo (la carpeta oculta `.github` no se subió). El icono se aplica igualmente gracias a `scripts/apply-android.mjs`,
 pero conviene reemplazar `.github/workflows/build-apk.yml` con el del zip.
 
+## Actualizar sin desinstalar
+
+Android solo instala una actualización encima si (1) el APK está firmado con la MISMA clave y (2) su código de versión es mayor.
+- La firma sale siempre de `resources/debug.keystore` (no lo borres ni lo cambies). Su huella SHA-256 es:
+  `8C:C5:F6:DB:72:C7:D0:BC:47:4D:14:AF:44:AA:FA:F8:48:12:E9:4E:A0:0C:AE:35:38:AB:99:43:FE:71:29:4B`
+  En Actions, el paso «Firma del APK» imprime la huella real: debe coincidir con esa en cada compilación.
+- El código de versión se calcula con la hora de la compilación, así que siempre sube, aunque cambies de repositorio.
+- Los APK instalados con versiones anteriores a la 1.4.0 pudieron firmarse con otra clave: instala la 1.4.0 una sola vez
+  desinstalando la anterior; desde entonces todas las actualizaciones se instalan encima.
+
 ## Versiones
 
 - La versión visible (Acerca de) sale de `"version"` en `package.json`. En cada actualización súbela

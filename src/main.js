@@ -42,12 +42,13 @@ function toast(msg) {
 
 /* ---------- Tema ---------- */
 const root = document.documentElement;
-const isDark = () => root.dataset.theme ? root.dataset.theme === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches;
+const THEMES = ['light', 'dark', 'black'];
+const isDark = () => root.dataset.theme ? root.dataset.theme !== 'light' : matchMedia('(prefers-color-scheme: dark)').matches;
 function paintTheme() {
-  $('#theme').textContent = isDark() ? '☀' : '☾';
+  $('#theme').textContent = root.dataset.theme === 'black' ? '●' : isDark() ? '☾' : '☀';
   document.querySelectorAll('[data-th]').forEach(b => b.classList.toggle('on', (root.dataset.theme || 'auto') === b.dataset.th));
   if (Capacitor.isNativePlatform()) {
-    StatusBar.setBackgroundColor({ color: isDark() ? '#101c31' : '#ffffff' }).catch(() => {});
+    StatusBar.setBackgroundColor({ color: root.dataset.theme === 'black' ? '#0a0a0c' : isDark() ? '#101c31' : '#ffffff' }).catch(() => {});
     StatusBar.setStyle({ style: isDark() ? Style.Dark : Style.Light }).catch(() => {});
   }
 }
@@ -58,7 +59,7 @@ function setTheme(t) {
 }
 try { const s = localStorage.getItem('lector-tema'); if (s) root.dataset.theme = s; } catch (e) {}
 paintTheme();
-$('#theme').onclick = () => setTheme(isDark() ? 'light' : 'dark');
+$('#theme').onclick = () => { const c = root.dataset.theme || (isDark() ? 'dark' : 'light'); setTheme(THEMES[(THEMES.indexOf(c) + 1) % THEMES.length]); };
 document.querySelectorAll('[data-th]').forEach(b => { b.onclick = () => setTheme(b.dataset.th); });
 
 /* ---------- Vistas y barras que se ocultan ---------- */

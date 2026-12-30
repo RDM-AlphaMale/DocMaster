@@ -83,20 +83,29 @@ if (!man.includes('docmaster-open-with')) {
 }
 if (!fs.readFileSync(mf, 'utf8').includes('android.intent.action.VIEW')) throw new Error(tag + ' No se pudo añadir "Abrir con"');
 
-// 4. Versión (versionName desde package.json, versionCode = nº de ejecución de Actions)
+// 4. Versión: versionName desde package.json; versionCode siempre creciente (minutos desde 1970),
+//    así Android acepta la actualización aunque cambies de repositorio o se reinicie el contador de Actions
 const pkg = JSON.parse(fs.readFileSync(path.join(root, 'package.json'), 'utf8'));
 const gradle = path.join(root, 'android/app/build.gradle');
 let g = fs.readFileSync(gradle, 'utf8');
-const code = process.env.GITHUB_RUN_NUMBER || '1';
+const code = String(Math.floor(Date.now() / 60000));
 g = g.replace(/versionCode\s+\d+/, 'versionCode ' + code).replace(/versionName\s+"[^"]*"/, 'versionName "' + pkg.version + '"');
-fs.writeFileSync(gradle, g);
 
-// 5. Firma fija para que las actualizaciones se instalen encima (solo en CI)
+// 5. Firma fija: el mismo archivo resources/debug.keystore en TODAS las compilaciones.
+//    Si la firma cambia, Android se niega a actualizar y hay que desinstalar la app.
 const ks = path.join(root, 'resources/debug.keystore');
-if (process.env.CI && fs.existsSync(ks)) {
+if (!fs.existsSync(ks)) throw new Error(tag + ' Falta resources/debug.keystore: sin él las actualizaciones no se pueden instalar encima.');
+if (!g.includes('docmaster-signing')) {
+  if (!/\n\s*buildTypes\s*\{/.test(g)) throw new Error(tag + ' No se encontró buildTypes en build.gradle');
+  const block = "    // docmaster-signing\n    signingConfigs {\n        debug {\n            storeFile file('../../resources/debug.keystore')\n"
+    + "            storePassword 'android'\n            keyAlias 'androiddebugkey'\n            keyPassword 'android'\n        }\n    }\n";
+  g = g.replace(/\n(\s*)buildTypes\s*\{/, '\n' + block + '$1buildTypes {');
+}
+fs.writeFileSync(gradle, g);
+if (process.env.CI) {
   const dir = path.join(os.homedir(), '.android');
   fs.mkdirSync(dir, { recursive: true });
   fs.copyFileSync(ks, path.join(dir, 'debug.keystore'));
 }
 
-console.log(tag, 'Icono de DocMaster aplicado (' + removed + ' archivos de plantilla reemplazados). Versión ' + pkg.version + ', compilación ' + code + '.');
+console.log(tag, 'Icono de DocMaster aplicado (' + removed + ' archivos de plantilla reemplazados). Versión ' + pkg.version + ', código de versión ' + code + '. Firma fija: resources/debug.keystore.');
